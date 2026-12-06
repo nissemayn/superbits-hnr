@@ -96,7 +96,11 @@ async def async_get_hnr_data(
                 raise SuperbitsRateLimitError("Superbits rate-limited the request.")
             response.raise_for_status()
             try:
-                payload = await response.json(content_type=None)
+                body = await response.read()
+                if response.status == 200 and not body.strip():
+                    payload = []
+                else:
+                    payload = await response.json(content_type=None)
             except (ValueError, ClientError) as err:
                 raise SuperbitsConnectionError("Superbits returned invalid JSON.") from err
     except SuperbitsApiError:
